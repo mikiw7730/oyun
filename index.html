@@ -3,521 +3,781 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yılan Oyunu</title>
+    <title>1453 — İstanbul'un Fethi</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: #0a0a1a;
+            background: #0d0500;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            font-family: 'Segoe UI', sans-serif;
-            color: #fff;
+            font-family: Georgia, serif;
+            overflow: hidden;
         }
-
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #00ff88, #00ccff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: none;
+        #title {
+            color: #FFD700;
+            font-size: 1.7rem;
+            text-align: center;
+            margin-bottom: 4px;
+            text-shadow: 0 0 24px rgba(255,140,0,0.9);
             letter-spacing: 3px;
         }
-
-        #scoreboard {
-            display: flex;
-            gap: 40px;
-            margin-bottom: 20px;
-            font-size: 1.1rem;
+        #subtitle {
+            color: #cc8800;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
         }
-
-        .score-box {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(0,255,136,0.3);
-            border-radius: 10px;
-            padding: 8px 24px;
+        #gameCanvas {
+            border: 3px solid #8B4513;
+            box-shadow: 0 0 50px rgba(255,100,0,0.4);
+            display: block;
+        }
+        #ui {
+            width: 900px;
+            background: linear-gradient(to bottom, #1a0800, #2a1000);
+            border: 2px solid #8B4513;
+            border-top: none;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #goldDisplay {
+            background: rgba(255,215,0,0.1);
+            border: 1px solid #FFD700;
+            border-radius: 8px;
+            padding: 5px 12px;
+            color: #FFD700;
+            font-size: 1rem;
+            font-weight: bold;
+            min-width: 90px;
             text-align: center;
         }
-
-        .score-box span {
-            display: block;
-            font-size: 1.6rem;
-            font-weight: bold;
-            color: #00ff88;
-        }
-
-        #gameWrapper {
-            position: relative;
-        }
-
-        #gameCanvas {
-            border: 2px solid #00ff88;
+        .unit-btn {
+            background: rgba(139,69,19,0.35);
+            border: 2px solid #8B4513;
             border-radius: 8px;
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4), 0 0 60px rgba(0, 204, 255, 0.15);
-            display: block;
+            color: #FFD700;
+            font-family: Georgia, serif;
+            font-size: 0.72rem;
+            padding: 5px 9px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.12s;
+            min-width: 78px;
+            line-height: 1.4;
         }
-
-        #overlay {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.82);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        .unit-btn:hover:not(:disabled) {
+            background: rgba(139,69,19,0.75);
+            border-color: #FFD700;
+        }
+        .unit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .unit-btn .cost { color: #FFD700; }
+        .unit-btn .hotkey { color: #888; font-size: 0.65rem; }
+        #fermanBtn {
+            background: rgba(180,0,0,0.45);
+            border: 2px solid #cc0000;
             border-radius: 8px;
-        }
-
-        #overlay h2 {
-            font-size: 2rem;
-            color: #00ff88;
-            margin-bottom: 10px;
-        }
-
-        #overlay p {
-            color: #aaa;
-            font-size: 1rem;
-            margin-bottom: 8px;
-        }
-
-        #overlay .final-score {
-            font-size: 1.4rem;
-            color: #00ccff;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        #startBtn {
-            background: linear-gradient(135deg, #00ff88, #00ccff);
-            color: #0a0a1a;
-            border: none;
-            padding: 12px 36px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 30px;
+            color: #ff9999;
+            font-family: Georgia, serif;
+            font-size: 0.72rem;
+            padding: 5px 11px;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            letter-spacing: 1px;
+            transition: all 0.12s;
+            min-width: 95px;
+            line-height: 1.4;
         }
-
-        #startBtn:hover {
-            transform: scale(1.06);
-            box-shadow: 0 0 20px rgba(0,255,136,0.5);
+        #fermanBtn:hover:not(:disabled) { background: rgba(180,0,0,0.8); }
+        #fermanBtn:disabled { opacity: 0.35; cursor: not-allowed; }
+        #waveInfo {
+            margin-left: auto;
+            color: #cc8800;
+            font-size: 0.85rem;
+            text-align: right;
+            line-height: 1.5;
         }
-
-        #controls {
-            margin-top: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .ctrl-row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .ctrl-btn {
-            width: 50px;
-            height: 50px;
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(0,255,136,0.4);
-            border-radius: 10px;
-            color: #00ff88;
-            font-size: 1.4rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-            transition: background 0.15s;
-        }
-
-        .ctrl-btn:active {
-            background: rgba(0,255,136,0.2);
-        }
-
-        #levelInfo {
-            margin-top: 10px;
-            font-size: 0.9rem;
-            color: #888;
-        }
-
-        #levelInfo span {
-            color: #ffcc00;
-            font-weight: bold;
+        #hints {
+            color: #664400;
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 4px;
+            width: 900px;
         }
     </style>
 </head>
 <body>
 
-    <h1>🐍 YILAN OYUNU</h1>
+<div id="title">⚔️ 1453 — İSTANBUL'UN FETHİ ⚔️</div>
+<div id="subtitle">SULTAN II. MEHMED HAN'IN ZAFERI</div>
 
-    <div id="scoreboard">
-        <div class="score-box">Skor<span id="score">0</span></div>
-        <div class="score-box">En Yüksek<span id="highScore">0</span></div>
-        <div class="score-box">Seviye<span id="level">1</span></div>
+<canvas id="gameCanvas" width="900" height="440"></canvas>
+
+<div id="ui">
+    <div id="goldDisplay">🪙 <span id="goldAmt">150</span></div>
+
+    <button class="unit-btn" id="btn-azap" onclick="spawnUnit('azap')">
+        Azap<br>
+        <span class="cost">🪙 40</span>
+        <span class="hotkey"> [1]</span>
+    </button>
+    <button class="unit-btn" id="btn-yenicerier" onclick="spawnUnit('yenicerier')">
+        Yeniçeri<br>
+        <span class="cost">🪙 80</span>
+        <span class="hotkey"> [2]</span>
+    </button>
+    <button class="unit-btn" id="btn-sipahi" onclick="spawnUnit('sipahi')">
+        Sipahi<br>
+        <span class="cost">🪙 130</span>
+        <span class="hotkey"> [3]</span>
+    </button>
+    <button class="unit-btn" id="btn-cannon" onclick="spawnUnit('cannon')">
+        Urban Topu<br>
+        <span class="cost">🪙 220</span>
+        <span class="hotkey"> [4]</span>
+    </button>
+    <button id="fermanBtn" onclick="useFerman()">
+        ☽ Sultan'ın Fermanı<br>
+        <span id="fermanStatus">Şarj: 0%</span>
+        <span class="hotkey"> [Space]</span>
+    </button>
+
+    <div id="waveInfo">
+        Dalga: <span id="waveNum">1</span><br>
+        <span id="waveMsg" style="color:#aaa">—</span>
     </div>
+</div>
+<div id="hints">Birlikleri çağır → surları yık → İstanbul'u fethtet! | Öldürülen düşmanlardan altın kazanırsın.</div>
 
-    <div id="gameWrapper">
-        <canvas id="gameCanvas" width="500" height="500"></canvas>
-        <div id="overlay">
-            <h2>🐍 YILAN OYUNU</h2>
-            <p>Ok tuşları veya WASD ile yönet</p>
-            <p>Mobilde aşağıdaki butonları kullan</p>
-            <div class="final-score" id="finalScore" style="display:none"></div>
-            <button id="startBtn">OYNA</button>
-        </div>
-    </div>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;   // 900
+const H = canvas.height;  // 440
+const GROUND = 330;
+const OTTOMAN_BASE_X = 20;
+const OTTOMAN_SPAWN_X = 95;
+const WALL_X = 695;
+const WALL_W = 58;
+const BYZ_SPAWN_X = 800;
 
-    <div id="controls">
-        <div class="ctrl-row">
-            <button class="ctrl-btn" data-dir="UP">▲</button>
-        </div>
-        <div class="ctrl-row">
-            <button class="ctrl-btn" data-dir="LEFT">◄</button>
-            <button class="ctrl-btn" data-dir="DOWN">▼</button>
-            <button class="ctrl-btn" data-dir="RIGHT">►</button>
-        </div>
-    </div>
+// ── UNIT DEFINITIONS ────────────────────────────────────────────
+const DEFS = {
+    azap:      { name:'Azap',           cost:40,  hp:65,  dmg:10, spd:1.4,  range:38,  atkRate:70,  team:'ottoman',  color:'#c17f24', hColor:'#a06010', w:14, h:27, reward:15, ranged:false, cav:false, cannon:false },
+    yenicerier:{ name:'Yeniçeri',       cost:80,  hp:135, dmg:22, spd:0.9,  range:38,  atkRate:55,  team:'ottoman',  color:'#8B0000', hColor:'#cc0000', w:16, h:31, reward:25, ranged:false, cav:false, cannon:false },
+    sipahi:    { name:'Sipahi',         cost:130, hp:185, dmg:30, spd:2.2,  range:42,  atkRate:60,  team:'ottoman',  color:'#8B4513', hColor:'#daa520', w:30, h:34, reward:35, ranged:false, cav:true,  cannon:false },
+    cannon:    { name:'Urban Topu',     cost:220, hp:90,  dmg:70, spd:0.25, range:330, atkRate:165, team:'ottoman',  color:'#555',    hColor:'#333',    w:40, h:24, reward:50, ranged:true,  cav:false, cannon:true  },
+    spearman:  { name:'Bizans Askeri',  cost:0,   hp:95,  dmg:13, spd:0.75, range:38,  atkRate:65,  team:'byzantine',color:'#1a3a8a', hColor:'#2255cc', w:15, h:29, reward:20, ranged:false, cav:false, cannon:false },
+    archer:    { name:'Bizans Okçusu',  cost:0,   hp:55,  dmg:18, spd:0.55, range:175, atkRate:90,  team:'byzantine',color:'#2d4d00', hColor:'#3d6600', w:13, h:25, reward:25, ranged:true,  cav:false, cannon:false },
+    varangian: { name:'Vareng Muhafızı',cost:0,   hp:295, dmg:40, spd:0.65, range:42,  atkRate:52,  team:'byzantine',color:'#4b0082', hColor:'#7b00c2', w:20, h:35, reward:65, ranged:false, cav:false, cannon:false },
+};
 
-    <div id="levelInfo">Her <span>5</span> yemede seviye artar, hız yükselir!</div>
+// ── GAME STATE ──────────────────────────────────────────────────
+let gold, goldTimer, wallHP, ottomanHP, wave, waveTimer, waveSpawnTimer, waveSpawnInterval;
+let waveQueue, fermanCharge, units, projectiles, particles, smokeParticles;
+let gameState = 'intro';
+let shakeTimer = 0, shakeAmt = 0;
 
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const overlay = document.getElementById('overlay');
-        const startBtn = document.getElementById('startBtn');
-        const scoreEl = document.getElementById('score');
-        const highScoreEl = document.getElementById('highScore');
-        const levelEl = document.getElementById('level');
-        const finalScoreEl = document.getElementById('finalScore');
+// Background elements
+const bgStars = Array.from({length:45}, () => ({
+    x: Math.random() * W, y: Math.random() * 130, r: Math.random() * 1.6
+}));
+const clouds = [
+    {x:120, y:65, w:110}, {x:420, y:48, w:95}, {x:680, y:72, w:85}
+];
 
-        const GRID = 20;
-        const COLS = canvas.width / GRID;
-        const ROWS = canvas.height / GRID;
+// ── UNIT CLASS ──────────────────────────────────────────────────
+class Unit {
+    constructor(type, x) {
+        const d = DEFS[type];
+        Object.assign(this, {
+            type, name:d.name, hp:d.hp, maxHp:d.hp, dmg:d.dmg, spd:d.spd,
+            range:d.range, atkRate:d.atkRate, atkTimer:0,
+            team:d.team, color:d.color, hColor:d.hColor,
+            w:d.w, h:d.h, reward:d.reward,
+            isRanged:d.ranged, isCav:d.cav, isCannon:d.cannon,
+            x, y:GROUND, dir:d.team==='ottoman'?1:-1,
+            state:'march', deadTimer:0, hitFlash:0
+        });
+    }
 
-        let snake, dir, nextDir, food, specialFood, score, highScore, level, gameLoop, foodEaten, running;
-
-        highScore = parseInt(localStorage.getItem('snakeHS') || '0');
-        highScoreEl.textContent = highScore;
-
-        const COLORS = {
-            head: '#00ff88',
-            body: '#00cc66',
-            bodyAlt: '#009944',
-            food: '#ff4466',
-            specialFood: '#ffcc00',
-            grid: 'rgba(255,255,255,0.03)',
-            eye: '#0a0a1a',
-        };
-
-        function initGame() {
-            const startX = Math.floor(COLS / 2);
-            const startY = Math.floor(ROWS / 2);
-            snake = [
-                { x: startX, y: startY },
-                { x: startX - 1, y: startY },
-                { x: startX - 2, y: startY },
-            ];
-            dir = { x: 1, y: 0 };
-            nextDir = { x: 1, y: 0 };
-            score = 0;
-            level = 1;
-            foodEaten = 0;
-            specialFood = null;
-            scoreEl.textContent = 0;
-            levelEl.textContent = 1;
-            spawnFood();
+    findEnemy() {
+        let best = null, bestDist = Infinity;
+        for (const u of units) {
+            if (u.team === this.team || u.state === 'dead') continue;
+            const d = Math.abs(u.x - this.x);
+            if (d < bestDist) { bestDist = d; best = u; }
         }
+        return best ? {unit:best, dist:bestDist} : null;
+    }
 
-        function spawnFood() {
-            let pos;
-            do {
-                pos = {
-                    x: Math.floor(Math.random() * COLS),
-                    y: Math.floor(Math.random() * ROWS)
-                };
-            } while (snake.some(s => s.x === pos.x && s.y === pos.y));
-            food = pos;
-        }
+    update() {
+        if (this.state === 'dead') { this.deadTimer++; return; }
+        if (this.hitFlash > 0) this.hitFlash--;
 
-        function spawnSpecialFood() {
-            let pos;
-            do {
-                pos = {
-                    x: Math.floor(Math.random() * COLS),
-                    y: Math.floor(Math.random() * ROWS)
-                };
-            } while (snake.some(s => s.x === pos.x && s.y === pos.y) || (food.x === pos.x && food.y === pos.y));
-            specialFood = { ...pos, timer: 80 };
-        }
-
-        function getSpeed() {
-            return Math.max(60, 200 - (level - 1) * 18);
-        }
-
-        function update() {
-            dir = { ...nextDir };
-            const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-            // Duvar çarpışması
-            if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-                endGame(); return;
-            }
-            // Kendine çarpma
-            if (snake.some(s => s.x === head.x && s.y === head.y)) {
-                endGame(); return;
-            }
-
-            snake.unshift(head);
-
-            let ate = false;
-
-            if (head.x === food.x && head.y === food.y) {
-                score += level * 10;
-                foodEaten++;
-                ate = true;
-                scoreEl.textContent = score;
-                spawnFood();
-
-                if (foodEaten % 5 === 0) {
-                    level++;
-                    levelEl.textContent = level;
-                    restartLoop();
+        // Cannon logic
+        if (this.isCannon) {
+            const tf = this.findEnemy();
+            const wallDist = WALL_X - this.x;
+            if (tf && tf.dist <= this.range) {
+                this.state = 'fight';
+                this.atkTimer++;
+                if (this.atkTimer >= this.atkRate) {
+                    this.atkTimer = 0;
+                    this.fire(tf.unit.x, tf.unit.y - 12);
+                    addSmoke(this.x + 22, this.y - 12);
+                    shake(4, 8);
                 }
-                if (foodEaten % 7 === 0 && !specialFood) {
-                    spawnSpecialFood();
+            } else if (wallDist > 0 && wallDist <= this.range) {
+                this.state = 'fight';
+                this.atkTimer++;
+                if (this.atkTimer >= this.atkRate) {
+                    this.atkTimer = 0;
+                    this.fire(WALL_X + WALL_W * 0.5, GROUND - 90, true);
+                    addSmoke(this.x + 22, this.y - 12);
+                    shake(5, 10);
                 }
+            } else {
+                this.state = 'march';
+                this.x += this.dir * this.spd;
             }
-
-            if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
-                score += level * 50;
-                scoreEl.textContent = score;
-                specialFood = null;
-                ate = true;
-            }
-
-            if (!ate) snake.pop();
-
-            if (specialFood) {
-                specialFood.timer--;
-                if (specialFood.timer <= 0) specialFood = null;
-            }
+            return;
         }
 
-        function drawGrid() {
-            ctx.strokeStyle = COLORS.grid;
-            ctx.lineWidth = 0.5;
-            for (let x = 0; x <= COLS; x++) {
-                ctx.beginPath();
-                ctx.moveTo(x * GRID, 0);
-                ctx.lineTo(x * GRID, canvas.height);
-                ctx.stroke();
+        const tf = this.findEnemy();
+        if (tf && tf.dist <= this.range) {
+            this.state = 'fight';
+            this.atkTimer++;
+            if (this.atkTimer >= this.atkRate) {
+                this.atkTimer = 0;
+                if (this.isRanged) this.fire(tf.unit.x, tf.unit.y - tf.unit.h * 0.5);
+                else tf.unit.hit(this.dmg);
             }
-            for (let y = 0; y <= ROWS; y++) {
-                ctx.beginPath();
-                ctx.moveTo(0, y * GRID);
-                ctx.lineTo(canvas.width, y * GRID);
-                ctx.stroke();
+        } else {
+            this.state = 'march';
+            this.atkTimer = 0;
+            this.x += this.dir * this.spd;
+
+            if (this.team === 'ottoman' && this.x >= WALL_X) {
+                wallHP = Math.max(0, wallHP - this.dmg * 0.4);
+                this.hp = 0; this.state = 'dead';
+                burst(this.x, this.y, '#FFD700', 6);
+            }
+            if (this.team === 'byzantine' && this.x <= OTTOMAN_BASE_X + 45) {
+                ottomanHP -= this.dmg * 2;
+                this.hp = 0; this.state = 'dead';
             }
         }
+    }
 
-        function drawRoundedRect(x, y, w, h, r, color) {
-            ctx.fillStyle = color;
+    fire(tx, ty, isWallShot = false) {
+        const spd = this.isCannon ? 5.5 : 3.8;
+        const ox = this.x + this.dir * this.w * 0.5;
+        const oy = this.y - this.h * 0.55;
+        const dx = tx - ox, dy = ty - oy;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        projectiles.push({
+            x:ox, y:oy, vx:(dx/d)*spd, vy:(dy/d)*spd,
+            dmg:this.dmg, team:this.team,
+            isCannon:this.isCannon, wallShot:isWallShot,
+            size:this.isCannon?8:3.5,
+            color:this.isCannon?'#2a2a2a':'#c8a000',
+            alive:true
+        });
+    }
+
+    hit(dmg) {
+        this.hp -= dmg;
+        this.hitFlash = 8;
+        burst(this.x, this.y - this.h*0.4, '#ff3333', 3);
+        fermanCharge = Math.min(100, fermanCharge + 0.5);
+        if (this.hp <= 0) {
+            this.state = 'dead';
+            burst(this.x, this.y, this.color, 8);
+            if (this.team === 'byzantine') {
+                gold += this.reward;
+                fermanCharge = Math.min(100, fermanCharge + 2);
+            }
+        }
+    }
+
+    draw() {
+        if (this.state === 'dead') return;
+        ctx.save();
+        if (this.hitFlash > 0) ctx.globalAlpha = 0.55 + Math.sin(this.hitFlash)*0.45;
+        const x = Math.round(this.x), y = Math.round(this.y);
+        if (this.isCav) this.drawHorse(x, y);
+        else if (this.isCannon) this.drawCannon(x, y);
+        else this.drawSoldier(x, y);
+        // HP bar
+        const bw = Math.max(this.w, 24);
+        const bx = x - bw/2, by = y - this.h - 7;
+        ctx.fillStyle = '#222'; ctx.fillRect(bx, by, bw, 3);
+        const r = this.hp / this.maxHp;
+        ctx.fillStyle = r > 0.5 ? '#44ee44' : r > 0.25 ? '#ffaa00' : '#ff3333';
+        ctx.fillRect(bx, by, bw * r, 3);
+        ctx.restore();
+    }
+
+    drawSoldier(x, y) {
+        const bh = this.h * 0.56, hr = this.h * 0.19;
+        // Legs
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(x - this.w/2, y - bh*0.28, this.w/2-1, bh*0.28);
+        ctx.fillRect(x+1, y - bh*0.28, this.w/2-1, bh*0.28);
+        // Body
+        ctx.fillStyle = this.hitFlash>0 ? '#fff' : this.color;
+        ctx.fillRect(x - this.w/2, y - bh, this.w, bh*0.74);
+        // Shield (Byzantine)
+        if (this.team === 'byzantine') {
+            ctx.fillStyle = '#6a0000';
+            ctx.fillRect(x - this.dir*this.w*0.85 - 3, y-bh*0.85, 5, bh*0.65);
+        }
+        // Head
+        ctx.fillStyle = this.hColor;
+        ctx.beginPath(); ctx.arc(x, y - bh - hr, hr, 0, Math.PI*2); ctx.fill();
+        ctx.fillRect(x - hr*0.85, y - bh - hr*2.1, hr*1.7, hr*0.55);
+        // Weapon in fight
+        if (this.state === 'fight') {
+            ctx.strokeStyle = this.isRanged ? '#8B4513' : '#aaa';
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, r);
-            ctx.fill();
+            if (this.isRanged) {
+                ctx.arc(x + this.dir*(this.w/2+4), y-bh*0.65, 9, -Math.PI/2, Math.PI/2, this.dir<0);
+            } else {
+                ctx.moveTo(x + this.dir*this.w*0.35, y-bh*0.8);
+                ctx.lineTo(x + this.dir*(this.w*0.35+22), y-bh*1.25);
+            }
+            ctx.stroke();
         }
+    }
 
-        function drawSnake() {
-            snake.forEach((seg, i) => {
-                const px = seg.x * GRID;
-                const py = seg.y * GRID;
-                const pad = 1;
+    drawHorse(x, y) {
+        const phase = Math.floor(Date.now()/90)%2;
+        // Horse body
+        ctx.fillStyle = '#7a3812';
+        ctx.fillRect(x - this.w/2, y - this.h*0.48, this.w, this.h*0.38);
+        // Horse head
+        ctx.fillStyle = '#6a2808';
+        ctx.fillRect(x + this.dir*(this.w/2-6), y - this.h*0.6, 13, 15);
+        // Legs
+        ctx.fillStyle = '#4a1808';
+        ctx.fillRect(x - this.w/3, y - this.h*0.1, 5, this.h*0.1+(phase?4:0));
+        ctx.fillRect(x + this.w/5, y - this.h*0.1, 5, this.h*0.1+(phase?0:4));
+        ctx.fillRect(x - this.w/6, y - this.h*0.12, 5, this.h*0.12+(phase?0:4));
+        ctx.fillRect(x + this.w/3-4, y - this.h*0.12, 5, this.h*0.12+(phase?4:0));
+        // Rider
+        ctx.fillStyle = this.hitFlash>0 ? '#fff' : this.color;
+        ctx.fillRect(x-7, y - this.h, 14, this.h*0.52);
+        ctx.fillStyle = this.hColor;
+        ctx.beginPath(); ctx.arc(x, y - this.h - 8, 8, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#c8a000'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y - this.h*0.78);
+        ctx.lineTo(x + this.dir*30, y - this.h*1.1);
+        ctx.stroke();
+    }
 
-                if (i === 0) {
-                    // Baş
-                    const grad = ctx.createRadialGradient(
-                        px + GRID/2, py + GRID/2, 2,
-                        px + GRID/2, py + GRID/2, GRID
-                    );
-                    grad.addColorStop(0, '#aaffcc');
-                    grad.addColorStop(1, COLORS.head);
-                    drawRoundedRect(px + pad, py + pad, GRID - pad*2, GRID - pad*2, 5, grad);
+    drawCannon(x, y) {
+        // Wheels
+        ctx.fillStyle = '#4a2a00';
+        [-13,13].forEach(ox => {
+            ctx.beginPath(); ctx.arc(x+ox, y-6, 10, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#2a1000'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(x+ox, y-6, 10, 0, Math.PI*2); ctx.stroke();
+        });
+        // Carriage
+        ctx.fillStyle = '#5a3500'; ctx.fillRect(x-20, y-20, 40, 14);
+        // Barrel
+        ctx.fillStyle = '#3a3a3a';
+        ctx.fillRect(x-3, y-25, this.dir*25, 9);
+        ctx.beginPath(); ctx.arc(x + this.dir*22, y-20, 4.5, 0, Math.PI*2); ctx.fill();
+        // Crew
+        ctx.fillStyle = '#8B0000';
+        ctx.fillRect(x - this.dir*18, y-33, 10, 19);
+        ctx.fillStyle = '#cc0000';
+        ctx.beginPath(); ctx.arc(x - this.dir*13, y-37, 7, 0, Math.PI*2); ctx.fill();
+    }
+}
 
-                    // Gözler
-                    const eyeSize = 3;
-                    const eyeOffset = 5;
-                    let e1, e2;
-                    if (dir.x === 1) { e1 = [px+14, py+4]; e2 = [px+14, py+12]; }
-                    else if (dir.x === -1) { e1 = [px+3, py+4]; e2 = [px+3, py+12]; }
-                    else if (dir.y === -1) { e1 = [px+4, py+3]; e2 = [px+12, py+3]; }
-                    else { e1 = [px+4, py+14]; e2 = [px+12, py+14]; }
+// ── PARTICLES / SMOKE ───────────────────────────────────────────
+function burst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x, y, vx:(Math.random()-.5)*4.5, vy:-Math.random()*4-1,
+            color, life:35+Math.random()*20, maxLife:55, size:2+Math.random()*3
+        });
+    }
+}
+function addSmoke(x, y) {
+    for (let i = 0; i < 6; i++) {
+        smokeParticles.push({
+            x, y, vx:(Math.random()-.5)*1.5, vy:-Math.random()*1.5-0.5,
+            life:65, maxLife:65, size:5+Math.random()*9, fire:Math.random()<0.4
+        });
+    }
+}
+function shake(amt, dur) { shakeAmt = amt; shakeTimer = dur; }
 
-                    ctx.fillStyle = COLORS.eye;
-                    ctx.beginPath(); ctx.arc(e1[0], e1[1], eyeSize, 0, Math.PI*2); ctx.fill();
-                    ctx.beginPath(); ctx.arc(e2[0], e2[1], eyeSize, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#fff';
-                    ctx.beginPath(); ctx.arc(e1[0]-1, e1[1]-1, 1, 0, Math.PI*2); ctx.fill();
-                    ctx.beginPath(); ctx.arc(e2[0]-1, e2[1]-1, 1, 0, Math.PI*2); ctx.fill();
-                } else {
-                    const color = i % 2 === 0 ? COLORS.body : COLORS.bodyAlt;
-                    drawRoundedRect(px + pad, py + pad, GRID - pad*2, GRID - pad*2, 4, color);
-                }
-            });
+// ── PROJECTILE UPDATE ───────────────────────────────────────────
+function updateProjectiles() {
+    for (const p of projectiles) {
+        if (!p.alive) continue;
+        p.x += p.vx; p.y += p.vy;
+        // Hit units
+        for (const u of units) {
+            if (!p.alive || u.team === p.team || u.state === 'dead') continue;
+            if (Math.abs(u.x-p.x) < u.w && Math.abs((u.y-u.h/2)-p.y) < u.h) {
+                u.hit(p.dmg); p.alive = false;
+                burst(p.x, p.y, p.isCannon?'#ff8800':'#ffcc00', p.isCannon?8:3);
+                if (p.isCannon) shake(3,6);
+            }
         }
+        // Hit wall
+        if (p.alive && (p.wallShot || (p.isCannon && p.team==='ottoman')) && p.x>=WALL_X && p.x<=WALL_X+WALL_W) {
+            wallHP = Math.max(0, wallHP - p.dmg);
+            p.alive = false;
+            shake(6, 12);
+            burst(p.x, p.y, '#888', 10);
+            for (let i=0;i<6;i++) addSmoke(p.x, GROUND-60+Math.random()*50);
+        }
+        if (p.x<-20||p.x>W+20||p.y<-20||p.y>H+20) p.alive = false;
+    }
+    projectiles = projectiles.filter(p => p.alive);
+}
 
-        function drawFood() {
-            const px = food.x * GRID + GRID/2;
-            const py = food.y * GRID + GRID/2;
-            const r = GRID/2 - 2;
+// ── WAVE SYSTEM ─────────────────────────────────────────────────
+function buildWaveQueue(w) {
+    const q = [], count = 4 + w*2;
+    for (let i=0; i<count; i++) {
+        if (w>=4 && Math.random()<0.28) q.push('varangian');
+        else if (Math.random()<0.38) q.push('archer');
+        else q.push('spearman');
+    }
+    return q;
+}
 
-            ctx.save();
-            ctx.shadowColor = COLORS.food;
-            ctx.shadowBlur = 15;
+// ── DRAWING ─────────────────────────────────────────────────────
+function drawBg() {
+    // Sky
+    const sky = ctx.createLinearGradient(0,0,0,GROUND);
+    sky.addColorStop(0,'#0c0418'); sky.addColorStop(0.38,'#3c1800');
+    sky.addColorStop(0.7,'#892200'); sky.addColorStop(1,'#c84000');
+    ctx.fillStyle = sky; ctx.fillRect(0,0,W,GROUND);
+    // Stars
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const s of bgStars) { ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); }
+    // Horizon glow (sun)
+    const sun = ctx.createRadialGradient(W*0.78, GROUND, 5, W*0.78, GROUND, 220);
+    sun.addColorStop(0,'rgba(255,200,0,0.55)'); sun.addColorStop(0.35,'rgba(255,90,0,0.28)'); sun.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = sun; ctx.fillRect(0,0,W,GROUND);
+    // Clouds
+    for (const c of clouds) {
+        ctx.fillStyle = 'rgba(180,75,20,0.3)';
+        ctx.beginPath(); ctx.ellipse(c.x,c.y,c.w,19,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'rgba(200,95,30,0.18)';
+        ctx.beginPath(); ctx.ellipse(c.x+28,c.y-7,c.w*0.55,14,0,0,Math.PI*2); ctx.fill();
+        c.x -= 0.14; if(c.x < -c.w) c.x = W+c.w;
+    }
+    // Ground
+    const gnd = ctx.createLinearGradient(0,GROUND,0,H);
+    gnd.addColorStop(0,'#583800'); gnd.addColorStop(0.35,'#381e00'); gnd.addColorStop(1,'#180900');
+    ctx.fillStyle = gnd; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.strokeStyle = 'rgba(90,55,0,0.4)'; ctx.lineWidth = 1;
+    for (let i=0;i<6;i++) { ctx.beginPath(); ctx.moveTo(0,GROUND+18+i*14); ctx.lineTo(W,GROUND+18+i*14); ctx.stroke(); }
+}
 
-            ctx.fillStyle = COLORS.food;
-            ctx.beginPath();
-            ctx.arc(px, py, r, 0, Math.PI * 2);
-            ctx.fill();
+function drawOttomanBase() {
+    // Main tent
+    ctx.fillStyle = '#900000';
+    ctx.beginPath(); ctx.moveTo(8,GROUND-8); ctx.lineTo(55,GROUND-75); ctx.lineTo(102,GROUND-8); ctx.fill();
+    ctx.fillStyle = '#600000';
+    ctx.beginPath(); ctx.moveTo(8,GROUND-8); ctx.lineTo(32,GROUND-42); ctx.lineTo(55,GROUND-8); ctx.fill();
+    // Smaller tent
+    ctx.fillStyle = '#7a0000';
+    ctx.beginPath(); ctx.moveTo(3,GROUND-5); ctx.lineTo(25,GROUND-40); ctx.lineTo(48,GROUND-5); ctx.fill();
+    // Flag pole
+    ctx.fillStyle = '#6a4000'; ctx.fillRect(52,GROUND-95,4,87);
+    // Ottoman crescent flag
+    ctx.fillStyle = '#cc0000';
+    ctx.beginPath(); ctx.moveTo(56,GROUND-95); ctx.lineTo(85,GROUND-82); ctx.lineTo(56,GROUND-70); ctx.fill();
+    ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(66, GROUND-84, 7, 0.5, Math.PI*1.5); ctx.stroke();
+    ctx.fillStyle = '#FFD700'; ctx.font = '9px serif'; ctx.fillText('★', 73, GROUND-81);
+    // Base HP bar
+    const bw = 88, ratio = ottomanHP/500;
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(5,GROUND-108,bw,6);
+    ctx.fillStyle = ratio>0.5?'#44aa44':'#cc4400';
+    ctx.fillRect(5,GROUND-108,bw*ratio,6);
+    ctx.fillStyle = '#FFD700'; ctx.font = '9px Georgia'; ctx.textAlign='left';
+    ctx.fillText('Osmanlı Üssü',5,GROUND-112);
+}
 
-            ctx.fillStyle = 'rgba(255,255,255,0.3)';
-            ctx.beginPath();
-            ctx.arc(px - 3, py - 3, r * 0.35, 0, Math.PI * 2);
-            ctx.fill();
+function drawWall() {
+    const r = wallHP/800;
+    const wc = r>0.6?'#9a8060':r>0.3?'#705840':'#4a3820';
+    // Wall body
+    ctx.fillStyle = wc; ctx.fillRect(WALL_X, GROUND-135, WALL_W, 135);
+    // Merlons
+    for (let i=0;i<5;i++) {
+        const mx = WALL_X + i*(WALL_W/5);
+        ctx.fillStyle = wc; ctx.fillRect(mx+1, GROUND-155, WALL_W/5-3, 22);
+    }
+    // Brickwork
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 0.6;
+    for (let row=0;row<8;row++) {
+        const ry = GROUND-18-row*17, off = row%2===0?0:13;
+        for (let col=-1;col<4;col++) ctx.strokeRect(WALL_X+col*26+off,ry,25,16);
+    }
+    // Cracks
+    ctx.strokeStyle='#2a1500'; ctx.lineWidth=1.5;
+    if(r<0.8){ctx.beginPath();ctx.moveTo(WALL_X+14,GROUND-125);ctx.lineTo(WALL_X+24,GROUND-55);ctx.lineTo(WALL_X+19,GROUND-18);ctx.stroke();}
+    if(r<0.5){ctx.beginPath();ctx.moveTo(WALL_X+38,GROUND-135);ctx.lineTo(WALL_X+28,GROUND-65);ctx.lineTo(WALL_X+44,GROUND-28);ctx.stroke();}
+    if(r<0.25){
+        ctx.fillStyle='#1e1000';
+        ctx.beginPath();ctx.moveTo(WALL_X+16,GROUND);ctx.lineTo(WALL_X+20,GROUND-85);ctx.lineTo(WALL_X+42,GROUND-80);ctx.lineTo(WALL_X+38,GROUND);ctx.fill();
+        ctx.strokeStyle='#111';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(WALL_X+4,GROUND-110);ctx.lineTo(WALL_X+18,GROUND-38);ctx.stroke();
+    }
+    // Wall HP bar
+    ctx.fillStyle='#1a1a1a'; ctx.fillRect(WALL_X-5,GROUND-170,WALL_W+10,7);
+    ctx.fillStyle=r>0.55?'#4488ff':r>0.28?'#ff8800':'#ff2200';
+    ctx.fillRect(WALL_X-5,GROUND-170,(WALL_W+10)*r,7);
+    ctx.fillStyle='#ddd'; ctx.font='9px Georgia'; ctx.textAlign='center';
+    ctx.fillText('Konstantinopolis Surları', WALL_X+WALL_W/2, GROUND-174);
+    // Byzantine flag
+    if(wallHP>0){
+        ctx.strokeStyle='#3355cc'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(WALL_X+WALL_W*0.7,GROUND-155); ctx.lineTo(WALL_X+WALL_W*0.7,GROUND-185); ctx.stroke();
+        ctx.fillStyle='#3355cc';
+        ctx.beginPath(); ctx.moveTo(WALL_X+WALL_W*0.7,GROUND-185); ctx.lineTo(WALL_X+WALL_W*0.7+22,GROUND-180); ctx.lineTo(WALL_X+WALL_W*0.7,GROUND-170); ctx.fill();
+        ctx.fillStyle='#FFD700'; ctx.font='10px serif'; ctx.textAlign='center';
+        ctx.fillText('✙', WALL_X+WALL_W*0.7+10, GROUND-178);
+    }
+    ctx.textAlign='left';
+}
 
+function drawCity() {
+    // Hagia Sophia silhouette
+    const cx = 820;
+    ctx.fillStyle = '#1e1000';
+    // Main dome
+    ctx.beginPath(); ctx.arc(cx, GROUND-75, 38, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx-38, GROUND-75, 76, 65);
+    // Semi domes
+    ctx.beginPath(); ctx.arc(cx-38, GROUND-55, 19, Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+38, GROUND-55, 19, Math.PI,0); ctx.fill();
+    // Towers
+    ctx.fillRect(cx-55,GROUND-108,9,68); ctx.fillRect(cx+46,GROUND-108,9,68);
+    ctx.beginPath(); ctx.arc(cx-50,GROUND-108,4.5,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+50,GROUND-108,4.5,Math.PI,0); ctx.fill();
+    // Other buildings
+    ctx.fillStyle = '#160d00';
+    ctx.fillRect(763,GROUND-58,22,58); ctx.fillRect(868,GROUND-48,18,48); ctx.fillRect(848,GROUND-37,14,37);
+    // City glow
+    const glow = ctx.createRadialGradient(820,GROUND-65,0,820,GROUND-65,110);
+    glow.addColorStop(0,'rgba(255,140,0,0.18)'); glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(730,GROUND-180,170,180);
+}
+
+function drawSmoke() {
+    for (const s of smokeParticles) {
+        const a = s.life/s.maxLife;
+        ctx.fillStyle = s.fire ? `rgba(255,${Math.floor(70+a*110)},0,${a*0.7})` : `rgba(95,75,55,${a*0.5})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.size*(1-a*0.2), 0, Math.PI*2); ctx.fill();
+        s.x+=s.vx; s.y+=s.vy; s.life--; s.size+=0.12;
+    }
+    smokeParticles = smokeParticles.filter(s=>s.life>0);
+}
+
+function drawParticles() {
+    for (const p of particles) {
+        ctx.globalAlpha = p.life/p.maxLife;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size*(p.life/p.maxLife), 0, Math.PI*2); ctx.fill();
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life--;
+    }
+    ctx.globalAlpha = 1;
+    particles = particles.filter(p=>p.life>0);
+}
+
+function drawProjectiles() {
+    for (const p of projectiles) {
+        if(!p.alive) continue;
+        if (p.isCannon) {
+            ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,140,0,0.45)'; ctx.beginPath(); ctx.arc(p.x-p.vx*1.8,p.y-p.vy*1.8,p.size*0.55,0,Math.PI*2); ctx.fill();
+        } else {
+            ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(p.vy,p.vx));
+            ctx.fillStyle = p.color; ctx.fillRect(-6,-1.5,12,3);
             ctx.restore();
         }
+    }
+}
 
-        function drawSpecialFood() {
-            if (!specialFood) return;
-            const px = specialFood.x * GRID + GRID/2;
-            const py = specialFood.y * GRID + GRID/2;
-            const r = GRID/2 - 1;
-            const pulse = Math.sin(Date.now() / 150) * 2;
+function drawOverlay() {
+    if (gameState === 'intro') {
+        ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(0,0,W,H);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFD700'; ctx.font = 'bold 30px Georgia';
+        ctx.fillText('⚔️  1453 — İSTANBUL\'UN FETHİ  ⚔️', W/2, H/2-70);
+        ctx.fillStyle = '#cc8800'; ctx.font = '15px Georgia';
+        ctx.fillText('Osmanlı kuvvetlerini yöneterek Konstantinopolis surlarını yık!', W/2, H/2-30);
+        ctx.fillText('Altın (🪙) kazanmak için düşmanları öldür, birlik çağır.', W/2, H/2+2);
+        ctx.fillText('Urban Topu surları yıkar — surları tamamen yıkınca zafer kazanırsın!', W/2, H/2+34);
+        ctx.fillStyle = '#FFD700'; ctx.font = 'bold 19px Georgia';
+        ctx.fillText('[ Başlamak için tıkla ]', W/2, H/2+90);
+        ctx.textAlign = 'left';
+    }
+    if (gameState === 'victory') {
+        ctx.fillStyle = 'rgba(0,18,0,0.82)'; ctx.fillRect(0,0,W,H);
+        // Ottoman flag
+        ctx.fillStyle = '#aa0000'; ctx.fillRect(W/2-2,H/2-130,4,105);
+        ctx.beginPath(); ctx.moveTo(W/2,H/2-130); ctx.lineTo(W/2+65,H/2-112); ctx.lineTo(W/2,H/2-94); ctx.fill();
+        ctx.fillStyle = '#FFD700'; ctx.font = '18px serif'; ctx.textAlign='center'; ctx.fillText('☪ ★',W/2+28,H/2-109);
+        ctx.fillStyle = '#FFD700'; ctx.font = 'bold 34px Georgia';
+        ctx.fillText('🏆  İSTANBUL FETHEDİLDİ!  🏆', W/2, H/2-14);
+        ctx.fillStyle = '#dda000'; ctx.font = 'italic 16px Georgia';
+        ctx.fillText('"Kostantiniyye elbette fetholunacaktır.', W/2, H/2+22);
+        ctx.fillText('Ne güzel komutan o komutandır; ne güzel asker o askerdir!"', W/2, H/2+44);
+        ctx.fillStyle = '#aaa'; ctx.font = '13px Georgia';
+        ctx.fillText('— Hz. Muhammed (s.a.v.)   |   29 Mayıs 1453', W/2, H/2+68);
+        ctx.fillStyle = '#FFD700'; ctx.font = 'bold 17px Georgia';
+        ctx.fillText('[ Yeniden oynamak için tıkla ]', W/2, H/2+110);
+        ctx.textAlign='left';
+    }
+    if (gameState === 'defeat') {
+        ctx.fillStyle = 'rgba(28,0,0,0.84)'; ctx.fillRect(0,0,W,H);
+        ctx.textAlign='center';
+        ctx.fillStyle = '#ff3333'; ctx.font='bold 34px Georgia';
+        ctx.fillText('⚔️  ÜSSÜNÜZ DÜŞTÜ  ⚔️', W/2, H/2-22);
+        ctx.fillStyle = '#cc6666'; ctx.font='16px Georgia';
+        ctx.fillText('Osmanlı ordusu geri çekilmek zorunda kaldı...', W/2, H/2+20);
+        ctx.fillStyle = '#FFD700'; ctx.font='bold 18px Georgia';
+        ctx.fillText('[ Yeniden denemek için tıkla ]', W/2, H/2+75);
+        ctx.textAlign='left';
+    }
+}
 
-            ctx.save();
-            ctx.shadowColor = COLORS.specialFood;
-            ctx.shadowBlur = 20 + pulse * 3;
+function drawHUD() {
+    document.getElementById('goldAmt').textContent = Math.floor(gold);
+    document.getElementById('waveNum').textContent = wave;
+    const r = fermanCharge/100;
+    document.getElementById('fermanStatus').textContent = r>=1 ? '✨ HAZIR!' : `Şarj: ${Math.floor(r*100)}%`;
+    document.getElementById('fermanBtn').disabled = r<1;
+    ['azap','yenicerier','sipahi','cannon'].forEach(t => {
+        document.getElementById('btn-'+t).disabled = gold < DEFS[t].cost || gameState!=='playing';
+    });
+}
 
-            ctx.fillStyle = COLORS.specialFood;
-            ctx.beginPath();
-            // Yıldız şekli
-            for (let i = 0; i < 10; i++) {
-                const angle = (Math.PI / 5) * i - Math.PI / 2;
-                const rad = i % 2 === 0 ? r + pulse : r * 0.45;
-                const x = px + Math.cos(angle) * rad;
-                const y = py + Math.sin(angle) * rad;
-                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
+// ── GAME ACTIONS ────────────────────────────────────────────────
+function spawnUnit(type) {
+    if (gameState!=='playing') return;
+    if (gold < DEFS[type].cost) return;
+    gold -= DEFS[type].cost;
+    const jitter = (Math.random()-.5)*18;
+    units.push(new Unit(type, OTTOMAN_SPAWN_X+jitter));
+}
 
-            // Geri sayım çubuğu
-            const barW = GRID - 4;
-            const barH = 3;
-            const barX = specialFood.x * GRID + 2;
-            const barY = specialFood.y * GRID + GRID - 4;
-            const ratio = specialFood.timer / 80;
-            ctx.fillStyle = 'rgba(255,204,0,0.3)';
-            ctx.fillRect(barX, barY, barW, barH);
-            ctx.fillStyle = COLORS.specialFood;
-            ctx.fillRect(barX, barY, barW * ratio, barH);
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Arka plan
-            ctx.fillStyle = '#0a0a1a';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            drawGrid();
-            drawFood();
-            drawSpecialFood();
-            drawSnake();
-        }
-
-        function tick() {
-            update();
-            draw();
-        }
-
-        function restartLoop() {
-            clearInterval(gameLoop);
-            gameLoop = setInterval(tick, getSpeed());
-        }
-
-        function startGame() {
-            overlay.style.display = 'none';
-            initGame();
-            running = true;
-            restartLoop();
-        }
-
-        function endGame() {
-            clearInterval(gameLoop);
-            running = false;
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('snakeHS', highScore);
-                highScoreEl.textContent = highScore;
-            }
-            finalScoreEl.style.display = 'block';
-            finalScoreEl.textContent = `Skorun: ${score} | Seviye: ${level}`;
-            overlay.querySelector('h2').textContent = '💀 GAME OVER';
-            startBtn.textContent = 'TEKRAR OYNA';
-            overlay.style.display = 'flex';
-        }
-
-        startBtn.addEventListener('click', startGame);
-
-        document.addEventListener('keydown', e => {
-            if (!running) return;
-            const map = {
-                ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 },
-                ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 },
-                ArrowLeft: { x: -1, y: 0 }, a: { x: -1, y: 0 },
-                ArrowRight: { x: 1, y: 0 }, d: { x: 1, y: 0 },
-            };
-            const newDir = map[e.key];
-            if (!newDir) return;
-            // Ters yöne gitmeyi engelle
-            if (newDir.x === -dir.x && newDir.y === -dir.y) return;
-            nextDir = newDir;
-            if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
-        });
-
-        document.querySelectorAll('.ctrl-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (!running) return;
-                const dirMap = {
-                    UP: { x: 0, y: -1 },
-                    DOWN: { x: 0, y: 1 },
-                    LEFT: { x: -1, y: 0 },
-                    RIGHT: { x: 1, y: 0 },
-                };
-                const newDir = dirMap[btn.dataset.dir];
-                if (newDir.x === -dir.x && newDir.y === -dir.y) return;
-                nextDir = newDir;
+function useFerman() {
+    if (fermanCharge<100) return;
+    fermanCharge = 0;
+    for (let i=0;i<6;i++) {
+        setTimeout(() => {
+            const tx = WALL_X+5+Math.random()*(WALL_W-10);
+            const ty = GROUND-100+Math.random()*70;
+            projectiles.push({
+                x:OTTOMAN_SPAWN_X+20, y:GROUND-30,
+                vx:(tx-(OTTOMAN_SPAWN_X+20))/42,
+                vy:(ty-(GROUND-30))/42,
+                dmg:130, team:'ottoman', isCannon:true, wallShot:true,
+                size:10, color:'#222', alive:true
             });
-        });
+            shake(7,14);
+            addSmoke(OTTOMAN_SPAWN_X+20, GROUND-30);
+        }, i*280);
+    }
+}
 
-        // İlk çizim
-        ctx.fillStyle = '#0a0a1a';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-    </script>
+// ── GAME INIT ───────────────────────────────────────────────────
+function startGame() {
+    units=[]; projectiles=[]; particles=[]; smokeParticles=[];
+    gold=150; goldTimer=0; wallHP=800; ottomanHP=500;
+    wave=1; waveTimer=0; waveSpawnTimer=0; waveSpawnInterval=185;
+    fermanCharge=0;
+    waveQueue = buildWaveQueue(1);
+    gameState='playing';
+    document.getElementById('waveMsg').textContent='Düşman geliyor!';
+}
+
+// ── MAIN LOOP ───────────────────────────────────────────────────
+let frame=0;
+function loop() {
+    requestAnimationFrame(loop);
+    ctx.save();
+    if (shakeTimer>0) {
+        ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt);
+        shakeTimer--;
+    }
+
+    drawBg();
+    drawCity();
+    drawOttomanBase();
+    drawWall();
+    drawSmoke();
+
+    if (gameState==='playing') {
+        frame++;
+        // Gold regen
+        goldTimer++;
+        if (goldTimer>=44) { goldTimer=0; gold+=1+Math.floor(wave*0.3); }
+
+        // Wave logic
+        waveTimer++;
+        waveSpawnTimer++;
+        if (waveSpawnTimer>=waveSpawnInterval && waveQueue.length>0) {
+            waveSpawnTimer=0;
+            units.push(new Unit(waveQueue.shift(), BYZ_SPAWN_X+Math.random()*25));
+        }
+        if (waveQueue.length===0 && units.filter(u=>u.team==='byzantine'&&u.state!=='dead').length===0 && waveTimer>280) {
+            wave++;
+            waveTimer=0;
+            waveSpawnInterval = Math.max(55,185-wave*16);
+            waveQueue = buildWaveQueue(wave);
+            document.getElementById('waveMsg').textContent = `Dalga ${wave} başlıyor!`;
+        }
+        for (const u of units) u.update();
+        units = units.filter(u=>!(u.state==='dead'&&u.deadTimer>28));
+        updateProjectiles();
+        if (wallHP<=0) gameState='victory';
+        if (ottomanHP<=0) gameState='defeat';
+    }
+
+    // Draw units back-to-front, cannons last
+    [...units].sort((a,b)=>a.isCannon?1:-1).forEach(u=>u.draw());
+    drawProjectiles();
+    drawParticles();
+    drawOverlay();
+    ctx.restore();
+    drawHUD();
+}
+
+canvas.addEventListener('click', ()=>{
+    if (gameState!=='playing') startGame();
+});
+document.addEventListener('keydown', e=>{
+    if (e.code==='Digit1') spawnUnit('azap');
+    if (e.code==='Digit2') spawnUnit('yenicerier');
+    if (e.code==='Digit3') spawnUnit('sipahi');
+    if (e.code==='Digit4') spawnUnit('cannon');
+    if (e.code==='Space') { e.preventDefault(); useFerman(); }
+});
+
+loop();
+</script>
 </body>
 </html>
