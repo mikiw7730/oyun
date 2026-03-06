@@ -1,36 +1,523 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sayfa Yapım Aşamasında</title>
+    <title>Yılan Oyunu</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
+            background: #0a0a1a;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            height: 100vh;
-            background-color: #ffffff !important; /* Kesin beyaz yap */
-            position: relative;
-            overflow: hidden;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: #fff;
         }
-        .yazi {
-            position: absolute;
-            top: 50%;
-            left: -200px;
-            font-size: 24px;
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            letter-spacing: 3px;
+        }
+
+        #scoreboard {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 10px;
+            padding: 8px 24px;
+            text-align: center;
+        }
+
+        .score-box span {
+            display: block;
+            font-size: 1.6rem;
             font-weight: bold;
-            color: brown;
-            white-space: nowrap;
-            animation: moveRight 10s linear infinite;
+            color: #00ff88;
         }
-        @keyframes moveRight {
-            from { left: -200px; }
-            to { left: 100%; }
+
+        #gameWrapper {
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4), 0 0 60px rgba(0, 204, 255, 0.15);
+            display: block;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.82);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        #overlay h2 {
+            font-size: 2rem;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        #overlay p {
+            color: #aaa;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        #overlay .final-score {
+            font-size: 1.4rem;
+            color: #00ccff;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        #startBtn {
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            color: #0a0a1a;
+            border: none;
+            padding: 12px 36px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            letter-spacing: 1px;
+        }
+
+        #startBtn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 20px rgba(0,255,136,0.5);
+        }
+
+        #controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ctrl-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(0,255,136,0.4);
+            border-radius: 10px;
+            color: #00ff88;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: background 0.15s;
+        }
+
+        .ctrl-btn:active {
+            background: rgba(0,255,136,0.2);
+        }
+
+        #levelInfo {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        #levelInfo span {
+            color: #ffcc00;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
-    <div class="yazi">Sayfa Yapım Aşamasında...</div>
+
+    <h1>🐍 YILAN OYUNU</h1>
+
+    <div id="scoreboard">
+        <div class="score-box">Skor<span id="score">0</span></div>
+        <div class="score-box">En Yüksek<span id="highScore">0</span></div>
+        <div class="score-box">Seviye<span id="level">1</span></div>
+    </div>
+
+    <div id="gameWrapper">
+        <canvas id="gameCanvas" width="500" height="500"></canvas>
+        <div id="overlay">
+            <h2>🐍 YILAN OYUNU</h2>
+            <p>Ok tuşları veya WASD ile yönet</p>
+            <p>Mobilde aşağıdaki butonları kullan</p>
+            <div class="final-score" id="finalScore" style="display:none"></div>
+            <button id="startBtn">OYNA</button>
+        </div>
+    </div>
+
+    <div id="controls">
+        <div class="ctrl-row">
+            <button class="ctrl-btn" data-dir="UP">▲</button>
+        </div>
+        <div class="ctrl-row">
+            <button class="ctrl-btn" data-dir="LEFT">◄</button>
+            <button class="ctrl-btn" data-dir="DOWN">▼</button>
+            <button class="ctrl-btn" data-dir="RIGHT">►</button>
+        </div>
+    </div>
+
+    <div id="levelInfo">Her <span>5</span> yemede seviye artar, hız yükselir!</div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('startBtn');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('highScore');
+        const levelEl = document.getElementById('level');
+        const finalScoreEl = document.getElementById('finalScore');
+
+        const GRID = 20;
+        const COLS = canvas.width / GRID;
+        const ROWS = canvas.height / GRID;
+
+        let snake, dir, nextDir, food, specialFood, score, highScore, level, gameLoop, foodEaten, running;
+
+        highScore = parseInt(localStorage.getItem('snakeHS') || '0');
+        highScoreEl.textContent = highScore;
+
+        const COLORS = {
+            head: '#00ff88',
+            body: '#00cc66',
+            bodyAlt: '#009944',
+            food: '#ff4466',
+            specialFood: '#ffcc00',
+            grid: 'rgba(255,255,255,0.03)',
+            eye: '#0a0a1a',
+        };
+
+        function initGame() {
+            const startX = Math.floor(COLS / 2);
+            const startY = Math.floor(ROWS / 2);
+            snake = [
+                { x: startX, y: startY },
+                { x: startX - 1, y: startY },
+                { x: startX - 2, y: startY },
+            ];
+            dir = { x: 1, y: 0 };
+            nextDir = { x: 1, y: 0 };
+            score = 0;
+            level = 1;
+            foodEaten = 0;
+            specialFood = null;
+            scoreEl.textContent = 0;
+            levelEl.textContent = 1;
+            spawnFood();
+        }
+
+        function spawnFood() {
+            let pos;
+            do {
+                pos = {
+                    x: Math.floor(Math.random() * COLS),
+                    y: Math.floor(Math.random() * ROWS)
+                };
+            } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+            food = pos;
+        }
+
+        function spawnSpecialFood() {
+            let pos;
+            do {
+                pos = {
+                    x: Math.floor(Math.random() * COLS),
+                    y: Math.floor(Math.random() * ROWS)
+                };
+            } while (snake.some(s => s.x === pos.x && s.y === pos.y) || (food.x === pos.x && food.y === pos.y));
+            specialFood = { ...pos, timer: 80 };
+        }
+
+        function getSpeed() {
+            return Math.max(60, 200 - (level - 1) * 18);
+        }
+
+        function update() {
+            dir = { ...nextDir };
+            const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+            // Duvar çarpışması
+            if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+                endGame(); return;
+            }
+            // Kendine çarpma
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                endGame(); return;
+            }
+
+            snake.unshift(head);
+
+            let ate = false;
+
+            if (head.x === food.x && head.y === food.y) {
+                score += level * 10;
+                foodEaten++;
+                ate = true;
+                scoreEl.textContent = score;
+                spawnFood();
+
+                if (foodEaten % 5 === 0) {
+                    level++;
+                    levelEl.textContent = level;
+                    restartLoop();
+                }
+                if (foodEaten % 7 === 0 && !specialFood) {
+                    spawnSpecialFood();
+                }
+            }
+
+            if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
+                score += level * 50;
+                scoreEl.textContent = score;
+                specialFood = null;
+                ate = true;
+            }
+
+            if (!ate) snake.pop();
+
+            if (specialFood) {
+                specialFood.timer--;
+                if (specialFood.timer <= 0) specialFood = null;
+            }
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = COLORS.grid;
+            ctx.lineWidth = 0.5;
+            for (let x = 0; x <= COLS; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * GRID, 0);
+                ctx.lineTo(x * GRID, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= ROWS; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * GRID);
+                ctx.lineTo(canvas.width, y * GRID);
+                ctx.stroke();
+            }
+        }
+
+        function drawRoundedRect(x, y, w, h, r, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.fill();
+        }
+
+        function drawSnake() {
+            snake.forEach((seg, i) => {
+                const px = seg.x * GRID;
+                const py = seg.y * GRID;
+                const pad = 1;
+
+                if (i === 0) {
+                    // Baş
+                    const grad = ctx.createRadialGradient(
+                        px + GRID/2, py + GRID/2, 2,
+                        px + GRID/2, py + GRID/2, GRID
+                    );
+                    grad.addColorStop(0, '#aaffcc');
+                    grad.addColorStop(1, COLORS.head);
+                    drawRoundedRect(px + pad, py + pad, GRID - pad*2, GRID - pad*2, 5, grad);
+
+                    // Gözler
+                    const eyeSize = 3;
+                    const eyeOffset = 5;
+                    let e1, e2;
+                    if (dir.x === 1) { e1 = [px+14, py+4]; e2 = [px+14, py+12]; }
+                    else if (dir.x === -1) { e1 = [px+3, py+4]; e2 = [px+3, py+12]; }
+                    else if (dir.y === -1) { e1 = [px+4, py+3]; e2 = [px+12, py+3]; }
+                    else { e1 = [px+4, py+14]; e2 = [px+12, py+14]; }
+
+                    ctx.fillStyle = COLORS.eye;
+                    ctx.beginPath(); ctx.arc(e1[0], e1[1], eyeSize, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(e2[0], e2[1], eyeSize, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath(); ctx.arc(e1[0]-1, e1[1]-1, 1, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(e2[0]-1, e2[1]-1, 1, 0, Math.PI*2); ctx.fill();
+                } else {
+                    const color = i % 2 === 0 ? COLORS.body : COLORS.bodyAlt;
+                    drawRoundedRect(px + pad, py + pad, GRID - pad*2, GRID - pad*2, 4, color);
+                }
+            });
+        }
+
+        function drawFood() {
+            const px = food.x * GRID + GRID/2;
+            const py = food.y * GRID + GRID/2;
+            const r = GRID/2 - 2;
+
+            ctx.save();
+            ctx.shadowColor = COLORS.food;
+            ctx.shadowBlur = 15;
+
+            ctx.fillStyle = COLORS.food;
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath();
+            ctx.arc(px - 3, py - 3, r * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawSpecialFood() {
+            if (!specialFood) return;
+            const px = specialFood.x * GRID + GRID/2;
+            const py = specialFood.y * GRID + GRID/2;
+            const r = GRID/2 - 1;
+            const pulse = Math.sin(Date.now() / 150) * 2;
+
+            ctx.save();
+            ctx.shadowColor = COLORS.specialFood;
+            ctx.shadowBlur = 20 + pulse * 3;
+
+            ctx.fillStyle = COLORS.specialFood;
+            ctx.beginPath();
+            // Yıldız şekli
+            for (let i = 0; i < 10; i++) {
+                const angle = (Math.PI / 5) * i - Math.PI / 2;
+                const rad = i % 2 === 0 ? r + pulse : r * 0.45;
+                const x = px + Math.cos(angle) * rad;
+                const y = py + Math.sin(angle) * rad;
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Geri sayım çubuğu
+            const barW = GRID - 4;
+            const barH = 3;
+            const barX = specialFood.x * GRID + 2;
+            const barY = specialFood.y * GRID + GRID - 4;
+            const ratio = specialFood.timer / 80;
+            ctx.fillStyle = 'rgba(255,204,0,0.3)';
+            ctx.fillRect(barX, barY, barW, barH);
+            ctx.fillStyle = COLORS.specialFood;
+            ctx.fillRect(barX, barY, barW * ratio, barH);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Arka plan
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+            drawFood();
+            drawSpecialFood();
+            drawSnake();
+        }
+
+        function tick() {
+            update();
+            draw();
+        }
+
+        function restartLoop() {
+            clearInterval(gameLoop);
+            gameLoop = setInterval(tick, getSpeed());
+        }
+
+        function startGame() {
+            overlay.style.display = 'none';
+            initGame();
+            running = true;
+            restartLoop();
+        }
+
+        function endGame() {
+            clearInterval(gameLoop);
+            running = false;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHS', highScore);
+                highScoreEl.textContent = highScore;
+            }
+            finalScoreEl.style.display = 'block';
+            finalScoreEl.textContent = `Skorun: ${score} | Seviye: ${level}`;
+            overlay.querySelector('h2').textContent = '💀 GAME OVER';
+            startBtn.textContent = 'TEKRAR OYNA';
+            overlay.style.display = 'flex';
+        }
+
+        startBtn.addEventListener('click', startGame);
+
+        document.addEventListener('keydown', e => {
+            if (!running) return;
+            const map = {
+                ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 },
+                ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 },
+                ArrowLeft: { x: -1, y: 0 }, a: { x: -1, y: 0 },
+                ArrowRight: { x: 1, y: 0 }, d: { x: 1, y: 0 },
+            };
+            const newDir = map[e.key];
+            if (!newDir) return;
+            // Ters yöne gitmeyi engelle
+            if (newDir.x === -dir.x && newDir.y === -dir.y) return;
+            nextDir = newDir;
+            if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+        });
+
+        document.querySelectorAll('.ctrl-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!running) return;
+                const dirMap = {
+                    UP: { x: 0, y: -1 },
+                    DOWN: { x: 0, y: 1 },
+                    LEFT: { x: -1, y: 0 },
+                    RIGHT: { x: 1, y: 0 },
+                };
+                const newDir = dirMap[btn.dataset.dir];
+                if (newDir.x === -dir.x && newDir.y === -dir.y) return;
+                nextDir = newDir;
+            });
+        });
+
+        // İlk çizim
+        ctx.fillStyle = '#0a0a1a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    </script>
 </body>
 </html>
