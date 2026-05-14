@@ -1,36 +1,240 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sayfa Yapım Aşamasında</title>
+    <title>Para Kazan!</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #eee;
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            height: 100vh;
-            background-color: #ffffff !important; /* Kesin beyaz yap */
-            position: relative;
-            overflow: hidden;
+            padding: 20px;
         }
-        .yazi {
-            position: absolute;
-            top: 50%;
-            left: -200px;
-            font-size: 24px;
+
+        h1 {
+            margin-top: 20px;
+            font-size: 2rem;
+            color: #f0c040;
+            text-shadow: 0 0 12px #f0c04088;
+        }
+
+        #bakiye {
+            font-size: 2.4rem;
             font-weight: bold;
-            color: brown;
-            white-space: nowrap;
-            animation: moveRight 10s linear infinite;
+            color: #4ade80;
+            margin: 16px 0 4px;
         }
-        @keyframes moveRight {
-            from { left: -200px; }
-            to { left: 100%; }
+
+        #sn-kazanc {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+
+        #para-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 35% 35%, #facc15, #b45309);
+            font-size: 4rem;
+            cursor: pointer;
+            box-shadow: 0 0 30px #facc1566;
+            transition: transform 0.08s, box-shadow 0.08s;
+            user-select: none;
+        }
+
+        #para-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 12px #facc1544;
+        }
+
+        #tiklamalar {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .upgrades {
+            margin-top: 32px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .upgrades h2 {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 6px;
+        }
+
+        .upgrade-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upgrade-info { flex: 1; }
+        .upgrade-info .isim { font-weight: bold; color: #e2e8f0; }
+        .upgrade-info .aciklama { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+
+        .upgrade-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .upgrade-btn:hover:not(:disabled) { background: #1d4ed8; }
+        .upgrade-btn:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .upgrade-count {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .float-para {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4ade80;
+            animation: float-up 1s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes float-up {
+            0%   { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-70px); }
         }
     </style>
 </head>
 <body>
-    <div class="yazi">Sayfa Yapım Aşamasında...</div>
+    <h1>💰 Para Kazan!</h1>
+    <div id="bakiye">₺0</div>
+    <div id="sn-kazanc">Saniyede ₺0 kazanıyorsun</div>
+
+    <button id="para-btn" title="Tıkla para kazan!">💰</button>
+    <div id="tiklamalar">Tıklama: 0</div>
+
+    <div class="upgrades">
+        <h2>Yükseltmeler</h2>
+        <div id="upgrades-container"></div>
+    </div>
+
+    <script>
+        let para = 0;
+        let tiklamaBasina = 1;
+        let tiklamaSayisi = 0;
+        let saniyeKazanc = 0;
+
+        const upgrades = [
+            { id: 'cuzdan',    isim: 'Cüzdan',       aciklama: 'Tıklama başına +₺1',  fiyat: 10,    tip: 'tikla',   deger: 1,   adet: 0 },
+            { id: 'isletme',   isim: 'Küçük İşletme', aciklama: '+₺1/sn',             fiyat: 50,    tip: 'sn',      deger: 1,   adet: 0 },
+            { id: 'fabrika',   isim: 'Fabrika',       aciklama: '+₺5/sn',              fiyat: 200,   tip: 'sn',      deger: 5,   adet: 0 },
+            { id: 'altin',     isim: 'Altın Madeni',  aciklama: '+₺20/sn',             fiyat: 800,   tip: 'sn',      deger: 20,  adet: 0 },
+            { id: 'elit',      isim: 'Elit Tıklayıcı', aciklama: 'Tıklama başına +₺10', fiyat: 500,  tip: 'tikla',  deger: 10,  adet: 0 },
+            { id: 'banka',     isim: 'Banka',         aciklama: '+₺100/sn',             fiyat: 5000,  tip: 'sn',     deger: 100, adet: 0 },
+        ];
+
+        function formatPara(n) {
+            if (n >= 1_000_000) return '₺' + (n / 1_000_000).toFixed(2) + 'M';
+            if (n >= 1_000)     return '₺' + (n / 1_000).toFixed(1) + 'K';
+            return '₺' + Math.floor(n);
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgrades-container');
+            container.innerHTML = '';
+            upgrades.forEach(u => {
+                const maliyet = Math.floor(u.fiyat * Math.pow(1.15, u.adet));
+                const card = document.createElement('div');
+                card.className = 'upgrade-card';
+                card.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="isim">${u.isim}</div>
+                        <div class="aciklama">${u.aciklama}</div>
+                        <div class="upgrade-count">Sahip: ${u.adet}</div>
+                    </div>
+                    <button class="upgrade-btn" id="btn-${u.id}" ${para < maliyet ? 'disabled' : ''}>
+                        Satın Al<br>${formatPara(maliyet)}
+                    </button>
+                `;
+                card.querySelector(`#btn-${u.id}`).addEventListener('click', () => satin_al(u.id));
+                container.appendChild(card);
+            });
+        }
+
+        function satin_al(id) {
+            const u = upgrades.find(x => x.id === id);
+            const maliyet = Math.floor(u.fiyat * Math.pow(1.15, u.adet));
+            if (para < maliyet) return;
+            para -= maliyet;
+            u.adet++;
+            if (u.tip === 'tikla') tiklamaBasina += u.deger;
+            if (u.tip === 'sn')    saniyeKazanc  += u.deger;
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('bakiye').textContent = formatPara(para);
+            document.getElementById('sn-kazanc').textContent =
+                saniyeKazanc > 0 ? `Saniyede ${formatPara(saniyeKazanc)} kazanıyorsun` : 'Saniyede ₺0 kazanıyorsun';
+            document.getElementById('tiklamalar').textContent = `Tıklama: ${tiklamaSayisi}`;
+            renderUpgrades();
+        }
+
+        function spawnFloat(x, y, miktar) {
+            const el = document.createElement('div');
+            el.className = 'float-para';
+            el.textContent = '+' + formatPara(miktar);
+            el.style.left = (x - 20) + 'px';
+            el.style.top  = (y - 30) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        document.getElementById('para-btn').addEventListener('click', function(e) {
+            para += tiklamaBasina;
+            tiklamaSayisi++;
+            spawnFloat(e.clientX, e.clientY, tiklamaBasina);
+            updateUI();
+        });
+
+        // Saniyede para kazanma
+        setInterval(() => {
+            if (saniyeKazanc > 0) {
+                para += saniyeKazanc / 20;
+                updateUI();
+            }
+        }, 50);
+
+        updateUI();
+    </script>
 </body>
 </html>
